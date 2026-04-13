@@ -61,33 +61,6 @@ export default function AiInfo() {
       <Link href="/" className="back-link">
         ⬅ Voltar ao Início
       </Link>
-
-      <style jsx global>{`
-        .hacker-theme {
-          background-color: #000 !important;
-          color: #0f0 !important;
-          font-family: "Fira Code", "Consolas", "Monaco", "Lucida Console",
-            monospace !important;
-          background-image: linear-gradient(rgba(0, 255, 0, 0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 255, 0, 0.05) 1px, transparent 1px);
-          background-size: 20px 20px;
-        }
-        .hacker-theme h1,
-        .hacker-theme h2,
-        .hacker-theme h3 {
-          color: #00ff00;
-          text-shadow: 0 0 8px rgba(0, 255, 0, 0.8);
-        }
-        .hacker-theme p {
-          color: #0f0;
-        }
-        .hacker-theme a {
-          color: #00f000;
-        }
-        .hacker-theme a:hover {
-          color: #00cc00;
-        }
-      `}</style>
     </div>
   );
 }

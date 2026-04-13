@@ -1,7 +1,9 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 
 export default async function Home() {
+  const supabase = await createClient();
+  
   // Fetch users from Supabase
   const { data: users, count, error } = await supabase
     .from('users')
@@ -49,7 +51,7 @@ export default async function Home() {
                   style={{ width: '120px', height: '120px', borderColor: user.profile_color }}
                 />
                 <h3 className="text-xl font-bold mb-2">{user.name}</h3>
-                <p className="text-sm text-gray-500 mb-6 line-clamp-2">{user.bio || "Explorando o Hi5oo... ✨"}</p>
+                <p className="text-sm text-gray-500 mb-6 line-clamp-2">{user.bio || "Explorando o Mingleoo... ✨"}</p>
               </div>
               <Link href={`/profile/${user.id}`} className="btn w-full py-3" style={{ backgroundColor: user.profile_color }}>
                 Dê um Hi5!
@@ -73,15 +75,6 @@ export default async function Home() {
           <p className="text-sm text-gray-600">Login com Google e banco de dados moderno para sua paz de espírito.</p>
         </div>
       </div>
-
-      <style jsx>{`
-        .user-card {
-           background: white;
-           border: 1px solid #f0f0f0;
-           border-radius: 24px;
-           padding: 24px;
-        }
-      `}</style>
     </div>
   );
 }

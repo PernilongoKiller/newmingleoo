@@ -1,10 +1,9 @@
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 
 export default async function Dashboard() {
-  const supabase = createServerComponentClient({ cookies });
+  const supabase = await createClient();
 
   const {
     data: { session },
@@ -15,25 +14,16 @@ export default async function Dashboard() {
   }
 
   // Get user profile
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile } = await supabase
     .from('users')
     .select('*')
     .eq('account_id', session.user.id)
     .single();
 
-  // If profile doesn't exist, it means it's a new Google user. 
-  // We should create it or redirect to a setup page.
-  if (profileError || !profile) {
-      // For now, let's assume we need to create a basic profile if it's missing
-      // In a real flow, a trigger in Supabase could do this automatically.
-      console.log("Profile not found for user:", session.user.id);
-  }
-
   const username = profile?.name || session.user.user_metadata.full_name || "Mingleoo User";
   const isUncustomized = !profile?.bio || profile?.avatar_url === '/images/1.png';
 
-  // Core logic: Compatible users (Mingleoo logic)
-  // 1. Get user's tags
+  // Get user's tags
   const { data: userTags } = await supabase
     .from('user_tags')
     .select('tag_id')
@@ -41,7 +31,7 @@ export default async function Dashboard() {
 
   const tagIds = userTags?.map(t => t.tag_id) || [];
 
-  // 2. Find users with same tags (excluding self)
+  // Find users with same tags
   let compatibleUsers: any[] = [];
   if (tagIds.length > 0) {
     const { data: matches } = await supabase
@@ -54,7 +44,6 @@ export default async function Dashboard() {
         .neq('id', profile?.id)
         .limit(10);
     
-    // Process matches to count common tags (Supabase doesn't do group by/count easily in a single select)
     compatibleUsers = matches || [];
   }
 
@@ -63,9 +52,9 @@ export default async function Dashboard() {
       <h1>Olá, {username}! ;D</h1>
 
       {isUncustomized && (
-        <div className="card" style={{ textAlign: 'center', backgroundColor: 'var(--highlight-color)', borderColor: 'var(--border-color)', color: 'var(--text-color)', marginBottom: '20px', padding: '20px', borderRadius: 'var(--default-border-radius)', border: '1px solid' }}>
+        <div className="card text-center bg-red-50 border border-red-100 p-6 rounded-xl mb-8">
           <p>🎉 Bem-vindo ao Mingleoo! Seu perfil ainda está básico. Personalize-o para começar a conectar!</p>
-          <Link href="/profile/edit" className="btn" style={{ marginTop: '10px' }}>
+          <Link href="/profile/edit" className="btn mt-4">
             Personalizar Perfil
           </Link>
         </div>
@@ -78,7 +67,7 @@ export default async function Dashboard() {
             <i className="fa-solid fa-magnifying-glass"></i>
           </button>
         </form>
-        <div className="dashboard-action-buttons" style={{ display: 'flex', gap: '15px', marginTop: '20px', justifyContent: 'center' }}>
+        <div className="flex gap-4 mt-6 justify-center">
           <Link href="/surprise" className="btn">
             Surpreenda-me!
           </Link>
@@ -88,38 +77,35 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      <hr style={{ margin: '30px 0', border: '0', borderTop: '1px solid var(--border-color)' }} />
+      <hr className="my-8 border-gray-100" />
 
       <h2>Perfis que combinam com você:</h2>
 
-      <div className="feed-container" style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '20px' }}>
+      <div className="flex flex-col gap-6 mt-6">
         {compatibleUsers.length > 0 ? (
           compatibleUsers.map((u) => (
-            <div key={u.id} className="profile-card feed-item" style={{ padding: '20px', border: '1px solid var(--border-color)', borderRadius: 'var(--default-border-radius)', backgroundColor: '#fff' }}>
-              <div className="profile-card-header" style={{ display: 'flex', alignItems: 'center', marginBottom: '15px' }}>
+            <div key={u.id} className="user-card hover:shadow-lg transition-all">
+              <div className="flex items-center mb-4">
                 <img
                   src={u.avatar_url || "/images/1.png"}
-                  alt={`Avatar de ${u.name}`}
-                  className="dashboard-avatar"
-                  style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', marginRight: '15px' }}
+                  alt={u.name}
+                  className="w-16 h-16 rounded-full object-cover mr-4 border-2 border-red-100"
                 />
                 <div>
-                  <h3 style={{ margin: '0' }}>
-                    <Link href={`/profile/${u.id}`}>{u.name}</Link>
+                  <h3 className="m-0 text-xl font-bold">
+                    <Link href={`/profile/${u.id}`} className="text-red-500">{u.name}</Link>
                   </h3>
-                  <p className="post-time" style={{ fontSize: '0.85em', color: 'var(--light-text-color)', margin: '0' }}>
-                    Conectado recentemente
-                  </p>
+                  <p className="text-xs text-gray-400">Conectado recentemente</p>
                 </div>
               </div>
-              <p style={{ marginBottom: '15px' }}>{u.bio}</p>
+              <p className="text-gray-600 mb-4">{u.bio}</p>
               <Link href={`/profile/${u.id}`} className="btn">
                 Ver perfil
               </Link>
             </div>
           ))
         ) : (
-          <p>Nenhum perfil encontrado com hashtags em comum 😎</p>
+          <p className="text-center text-gray-400 italic py-8">Nenhum perfil encontrado com hashtags em comum 😎</p>
         )}
       </div>
     </div>

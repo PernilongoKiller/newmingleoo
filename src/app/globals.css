@@ -51,8 +51,43 @@
 }
 
 /* ---------------------------
-   Beta Warning
+   Hacker Theme
 --------------------------- */
+.hacker-theme {
+  background-color: #000 !important;
+  color: #0f0 !important;
+  font-family: "Fira Code", "Consolas", "Monaco", "Lucida Console", monospace !important;
+  background-image: linear-gradient(rgba(0, 255, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 0, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.hacker-theme h1,
+.hacker-theme h2,
+.hacker-theme h3 {
+  color: #00ff00;
+  text-shadow: 0 0 8px rgba(0, 255, 0, 0.8);
+}
+.hacker-theme p {
+  color: #0f0;
+}
+.hacker-theme a {
+  color: #00f000;
+}
+.hacker-theme a:hover {
+  color: #00cc00;
+}
+
+/* ---------------------------
+   Custom Card Styles
+--------------------------- */
+.user-card {
+   background: white;
+   border: 1px solid #f0f0f0;
+   border-radius: 24px;
+   padding: 24px;
+}
+
+/* Rest of the styles... */
 .beta-warning {
     position: fixed;
     top: 0;
@@ -69,9 +104,6 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
-/* ---------------------------
-   Desktop Top Navigation
---------------------------- */
 .top-nav-desktop {
     position: fixed;
     top: var(--beta-warning-height);
@@ -129,9 +161,6 @@
     gap: 5px;
 }
 
-/* ---------------------------
-   Mobile Bottom Navigation
---------------------------- */
 .bottom-nav-mobile {
     display: none;
     position: fixed;
@@ -158,9 +187,6 @@
     }
 }
 
-/* ---------------------------
-   Main Content & Container
---------------------------- */
 .main-content {
     flex-grow: 1;
     width: 100%;
@@ -176,9 +202,6 @@
     padding: 0 15px;
 }
 
-/* ---------------------------
-   Cards
---------------------------- */
 .user-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -186,20 +209,6 @@
     margin-top: 30px;
     margin-bottom: 30px;
     justify-content: center;
-}
-
-.user-card {
-    background-color: var(--card-background-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--default-border-radius);
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
 }
 
 .user-card:hover {
@@ -216,9 +225,6 @@
     border: 3px solid var(--primary-color);
 }
 
-/* ---------------------------
-   Buttons
---------------------------- */
 .btn {
     background-color: var(--primary-color);
     color: #fff;
@@ -239,9 +245,6 @@
     background-color: var(--primary-dark-color);
 }
 
-/* ---------------------------
-   Footer
---------------------------- */
 footer {
     padding: 40px 0;
     text-align: center;

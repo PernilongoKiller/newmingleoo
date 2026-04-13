@@ -1,11 +1,10 @@
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { toggleHi5 } from '@/app/actions/follows';
 
 export default async function ViewProfile({ params }: { params: { id: string } }) {
-  const supabase = createServerComponentClient({ cookies });
+  const supabase = await createClient();
   const { id } = params;
 
   // 1. Get viewed user profile
@@ -67,58 +66,48 @@ export default async function ViewProfile({ params }: { params: { id: string } }
 
   return (
     <div style={{ backgroundColor: backgroundColor, minHeight: '100vh', width: '100%', paddingTop: '20px' }}>
-      <div className="profile-container" style={{ margin: '0 auto', maxWidth: '800px', backgroundColor: '#fff', borderRadius: 'var(--default-border-radius)', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+      <div className="profile-container bg-white rounded-2xl overflow-hidden shadow-xl max-w-3xl mx-auto border border-gray-100">
         
         {user.banner_url && (
           <div 
-            className="profile-banner" 
-            style={{ 
-              backgroundImage: `url(${user.banner_url})`,
-              height: '250px',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
+            className="h-64 bg-cover bg-center" 
+            style={{ backgroundImage: `url(${user.banner_url})` }}
           ></div>
         )}
 
-        <div style={{ padding: '40px', textAlign: 'center' }}>
-          <div style={{ marginTop: user.banner_url ? '-100px' : '0' }}>
+        <div className="px-8 pb-12 text-center">
+          <div className={user.banner_url ? '-mt-20' : 'mt-12'}>
             <img 
               src={user.avatar_url || "/images/1.png"} 
               alt={user.name} 
-              style={{ 
-                width: '150px', 
-                height: '150px', 
-                borderRadius: '50%', 
-                border: `5px solid ${profileColor}`,
-                objectFit: 'cover',
-                backgroundColor: '#fff',
-                margin: '0 auto'
-              }}
+              className="w-40 h-40 rounded-full border-4 border-white shadow-lg mx-auto object-cover"
+              style={{ borderColor: profileColor }}
             />
-            <h1 style={{ color: profileColor, marginTop: '15px' }}>{user.name}</h1>
-            <p style={{ fontSize: '1.2em', color: 'var(--light-text-color)', marginBottom: '20px' }}>{user.bio}</p>
+            <h1 className="text-4xl font-bold mt-6" style={{ color: profileColor }}>{user.name}</h1>
+            <p className="text-xl text-gray-500 mt-2 italic">{user.bio}</p>
           </div>
 
-          <div className="card" style={{ textAlign: 'left', padding: '20px', border: '1px solid var(--border-color)', borderRadius: 'var(--default-border-radius)', marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '1.5em', marginBottom: '15px' }}>Detalhes Pessoais</h2>
-            {user.age && <p><strong>Idade:</strong> {user.age}</p>}
-            {user.nationality && <p><strong>Nacionalidade:</strong> {user.nationality}</p>}
-            {user.gender && <p><strong>Gênero:</strong> {user.gender}</p>}
-            {user.sexuality && <p><strong>Sexualidade:</strong> {user.sexuality}</p>}
+          <div className="card text-left mt-12 p-6 border border-gray-100 rounded-2xl bg-gray-50/50">
+            <h2 className="text-2xl font-bold mb-6">Detalhes Pessoais</h2>
+            <div className="grid grid-cols-2 gap-4">
+                {user.age && <p><strong>Idade:</strong> {user.age}</p>}
+                {user.nationality && <p><strong>Nacionalidade:</strong> {user.nationality}</p>}
+                {user.gender && <p><strong>Gênero:</strong> {user.gender}</p>}
+                {user.sexuality && <p><strong>Sexualidade:</strong> {user.sexuality}</p>}
+            </div>
           </div>
 
-          {sections && sections.map((s: any) => (
-            <div key={s.id} className="section" style={{ textAlign: 'left', padding: '20px', backgroundColor: 'var(--highlight-color)', borderRadius: 'var(--default-border-radius)', marginBottom: '20px' }}>
-              <h3 style={{ color: profileColor }}>{s.title}</h3>
-              <p>{s.content}</p>
+          {sections?.map((s: any) => (
+            <div key={s.id} className="text-left mt-6 p-6 rounded-2xl bg-red-50 border border-red-100">
+              <h3 className="text-xl font-bold mb-2" style={{ color: profileColor }}>{s.title}</h3>
+              <p className="text-gray-700 leading-relaxed">{s.content}</p>
             </div>
           ))}
 
-          <h3 style={{ textAlign: 'left' }}>Hashtags:</h3>
-          <div className="tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
+          <h3 className="text-left mt-12 mb-4 font-bold">Hashtags:</h3>
+          <div className="flex flex-wrap gap-2 mb-12">
             {tags.map((tag: string) => (
-              <span key={tag} style={{ backgroundColor: profileColor, color: '#fff', padding: '5px 15px', borderRadius: '20px', fontWeight: 'bold' }}>
+              <span key={tag} className="px-4 py-1 rounded-full text-white font-bold" style={{ backgroundColor: profileColor }}>
                 #{tag}
               </span>
             ))}
@@ -130,29 +119,30 @@ export default async function ViewProfile({ params }: { params: { id: string } }
                 'use server';
                 await toggleHi5(user.id);
               }}>
-                <button type="submit" className="btn" style={{ backgroundColor: profileColor, width: '100%', padding: '15px', fontSize: '1.2em' }}>
+                <button type="submit" className="btn w-full py-4 text-xl shadow-lg hover:scale-[1.02] transition-transform" style={{ backgroundColor: profileColor }}>
                   {isFollowing ? 'Desfazer Hi5' : 'Hi5! 👋'}
                 </button>
               </form>
               
-              <Link href={`/messages/${user.id}`} className="btn" style={{ backgroundColor: '#333', width: '100%', padding: '15px' }}>
+              <Link href={`/messages/${user.id}`} className="btn w-full py-4 text-xl bg-gray-800 hover:bg-black transition-colors">
                 Enviar Mensagem
               </Link>
             </div>
           )}
 
-          <div className="contact-links" style={{ textAlign: 'left', marginTop: '40px' }}>
-            <h3>Fale comigo!</h3>
-            <ul>
+          <div className="text-left mt-12 pt-8 border-t border-gray-100">
+            <h3 className="font-bold mb-4">Fale comigo!</h3>
+            <ul className="space-y-2">
               {links?.map((l: any) => (
-                <li key={l.id}>
-                  <strong>{l.platform}:</strong> <a href={l.url} target="_blank" style={{ color: profileColor }}>{l.url}</a>
+                <li key={l.id} className="flex gap-2">
+                  <strong className="text-gray-600">{l.platform}:</strong> 
+                  <a href={l.url} target="_blank" className="hover:underline font-medium" style={{ color: profileColor }}>{l.url}</a>
                 </li>
               ))}
             </ul>
           </div>
 
-          <Link href="/dashboard" className="back-link block mt-8">⬅ Voltar ao dashboard</Link>
+          <Link href="/dashboard" className="back-link mt-12 block font-bold">⬅ Voltar ao dashboard</Link>
         </div>
       </div>
     </div>

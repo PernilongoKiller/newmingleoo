@@ -1,14 +1,11 @@
 'use server';
 
-import { createServerActionClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
 export async function surpriseMe() {
-  const supabase = createServerActionClient({ cookies });
+  const supabase = await createClient();
 
-  // Use raw SQL to get a random user ID because Supabase JS client doesn't support RANDOM() natively
-  // Alternatively, fetch a few and pick one in JS for simplicity
   const { data: users } = await supabase
     .from('users')
     .select('id')
